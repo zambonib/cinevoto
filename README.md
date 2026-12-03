@@ -6,14 +6,27 @@
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![TMDB API](https://img.shields.io/badge/TMDb_API-01B4E4?style=for-the-badge&logo=themoviedatabase&logoColor=white)
 
-O **CineVoto 2.0** é uma aplicação web moderna e em tempo real desenvolvida para votação de filmes em noites de cinema entre amigos e família.
+O **CineVoto 2.0** é uma aplicação web moderna e em tempo real desenvolvida para votação de filmes em noites de cinema entre amigos e família — e agora também para **acompanhar todas as suas Séries de TV favoritas** com calendário de lançamentos e feed personalizado via **API do TMDb**.
 
-Na **versão 2.0**, o projeto passou por uma evolução arquitetural completa: migrou de um estado local em arquivos de texto para a infraestrutura moderna do **Google Firebase (Authentication + Cloud Firestore)**, proporcionando sincronização instantânea em tempo real, login seguro com conta Google e persistência permanente do histórico de filmes assistidos.
+Na **versão 2.0**, o projeto passou por uma evolução arquitetural completa: migrou de um estado local em arquivos de texto para a infraestrutura moderna do **Google Firebase (Authentication + Cloud Firestore)**, proporcionando sincronização instantânea em tempo real, login seguro com conta Google, persistência permanente do histórico de filmes assistidos e um módulo completo de **Séries de TV**.
 
 ---
 
-## 🌟 Novidades da Versão 2.0
+## 🔥 GRANDE NOVIDADE: Módulo Completo de Séries de TV & Calendário (.ics)
+
+Agora, ao acessar o CineVoto, além de criar ou entrar em uma sala de votação de filmes, você conta com a opção **Séries de TV** integrada em tempo real à **API do TMDb (`pt-BR`)**:
+
+- 📺 **Cadastro Inteligente de Séries**: Busque qualquer série na base do TMDb (com pôster, nota e emissora/streaming), informe a **Temporada** e o **Episódio** que está assistindo e acompanhe seu progresso sincronizado na nuvem (`usuarios/{uid}.seriesTv`).
+- ⏳ **Próximos Episódios até o Encerramento da Temporada**: Visualize todos os episódios restantes da sua temporada atual com título, sinopse em português, data exata de lançamento, destaque para o **Final da Temporada** e contagem regressiva (*Já disponível*, *Sai Hoje!*, *Sai Amanhã!*, *Em X dias*).
+- 📰 **Feed Personalizado & Notícias sobre Próximas Temporadas**: Um feed exclusivo com link direto (`?view=series` / `?view=feed`) reunindo o calendário de lançamentos futuros, status oficial de renovação/produção no TMDb, trailers no YouTube e atalhos para notícias recentes sobre novas temporadas.
+- 📅 **Exportar Calendário (`.ics`) com 1 Clique**: Baixe o arquivo `cinevoto-proximos-episodios.ics` (padrão iCalendar) com todos os próximos episódios agendados das suas séries e importe diretamente no **Google Agenda**, **Apple Calendar** ou **Outlook**, já com lembrete no dia da estreia.
+- ✨ **Foco no que está no Ar**: Séries **Renovadas** e **Em Exibição** ficam em total evidência, enquanto séries **Finalizadas** ou **Canceladas** são agrupadas automaticamente em uma lista compacta no final da página exibindo apenas o nome.
+
+---
+
+## 🌟 Outros Destaques da Versão 2.0
 
 - 🔐 **Autenticação com Google (Firebase Auth)**: Login seguro em um clique utilizando a conta Google. Cada participante é identificado por seu nome, e-mail e avatar oficial.
 - ⚡ **Banco de Dados em Tempo Real (Cloud Firestore)**: Votos, filmes e resultados sincronizam instantaneamente entre todos os participantes sem necessidade de recarregar a página (F5) ou fazer polling.
@@ -40,8 +53,12 @@ cinevoto/
 │   └── VotacaoFilmeServer.java    # Servidor estático de alta performance em Java puro
 └── web/
     ├── app.js                     # Aplicação frontend (ES6 Modules + Firebase Firestore)
-    ├── firebase-config.example.js # Template de configuração com credenciais do Firebase
-    ├── index.html                 # Interface moderna com 3 telas (Login, Home, Sala)
+    ├── movie-api.js               # Integração TMDb e OMDb para filmes (sinopses, notas e trailers)
+    ├── tv-api.js                  # Integração TMDb para Séries de TV (temporadas, episódios e status)
+    ├── tv-series-ui.js            # Controlador da tela de Séries de TV, Feed e exportação .ics
+    ├── voucher-security.js        # Sistema de convites (vouchers) e proteção anti-abuso por IP
+    ├── firebase-config.example.js # Template de configuração com credenciais do Firebase/APIs
+    ├── index.html                 # Interface moderna com 4 telas (Login, Home, Sala, Séries de TV)
     └── styles.css                 # Tema Dark Cinema, responsivo e com efeitos neon
 ```
 
