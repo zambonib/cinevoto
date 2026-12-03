@@ -20,6 +20,8 @@ import {
     sincronizarVouchersOficiais
 } from './voucher-security.js';
 
+import { initSeriesModule } from './tv-series-ui.js';
+
 import {
     signInWithPopup,
     signInWithRedirect,
@@ -55,6 +57,7 @@ let filmesCache = [];            // Cache de filmes da rodada ativa para os moda
 const loginScreen   = document.getElementById('login-screen');
 const homeScreen    = document.getElementById('home-screen');
 const roomScreen    = document.getElementById('room-screen');
+const seriesScreen  = document.getElementById('series-screen');
 
 // Login
 const googleLoginBtn = document.getElementById('google-login-btn');
@@ -66,14 +69,22 @@ const logoutBtnHome  = document.getElementById('logout-btn-home');
 const createRoomBtn  = document.getElementById('create-room-btn');
 const roomCodeInput  = document.getElementById('room-code-input');
 const joinRoomBtn    = document.getElementById('join-room-btn');
+const openSeriesBtn  = document.getElementById('open-series-btn');
 const apiSettingsBtnHome = document.getElementById('api-settings-btn-home');
 
 // Room — Header
 const userAvatarRoom = document.getElementById('user-avatar-room');
 const userNameRoom   = document.getElementById('user-name-room');
 const backHomeBtn    = document.getElementById('back-home-btn');
+const goSeriesBtnRoom= document.getElementById('go-series-btn-room');
 const roomCodeBadge  = document.getElementById('room-code-badge');
 const apiSettingsBtnRoom = document.getElementById('api-settings-btn-room');
+
+// Series — Header
+const userAvatarSeries   = document.getElementById('user-avatar-series');
+const userNameSeries     = document.getElementById('user-name-series');
+const backHomeSeriesBtn  = document.getElementById('back-home-series-btn');
+const apiSettingsBtnSeries = document.getElementById('api-settings-btn-series');
 
 // Room — Invite Banner
 const inviteBanner    = document.getElementById('invite-banner');
@@ -213,6 +224,7 @@ function showScreen(screen) {
     loginScreen.classList.add('hidden');
     homeScreen.classList.add('hidden');
     roomScreen.classList.add('hidden');
+    seriesScreen?.classList.add('hidden');
     screen.classList.remove('hidden');
 }
 
@@ -222,9 +234,17 @@ function getSalaFromUrl() {
     return params.get('sala');
 }
 
+/** Verifica se a URL contém o parâmetro ?view=series ou ?view=feed */
+function getViewFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('view');
+}
+
 /** Atualiza a URL sem reload */
-function updateUrl(salaId) {
-    if (salaId) {
+function updateUrl(salaId, view = null) {
+    if (view === 'series') {
+        window.history.pushState({}, '', '?view=series');
+    } else if (salaId) {
         localStorage.setItem(STORAGE_LAST_ROOM, salaId);
         window.history.pushState({}, '', `?sala=${salaId}`);
     } else {
@@ -402,6 +422,36 @@ synopsisModal?.addEventListener('click', (e) => { if (e.target === synopsisModal
 
 apiSettingsBtnHome?.addEventListener('click', abrirModalConfigApis);
 apiSettingsBtnRoom?.addEventListener('click', abrirModalConfigApis);
+apiSettingsBtnSeries?.addEventListener('click', abrirModalConfigApis);
+
+// Inicializa módulo de Séries de TV & Feed TMDb
+const seriesModule = initSeriesModule({
+    db,
+    doc,
+    updateDoc,
+    showToast,
+    escapeHtml,
+    abrirModalTrailer,
+    getCurrentUser: () => currentUser
+});
+
+/** Abre a tela de Séries de TV */
+async function navegarParaSeries(tab = 'my-series') {
+    cancelarListeners();
+    currentSalaId = null;
+    updateUrl(null, 'series');
+    preencherInfoUsuario();
+    showScreen(seriesScreen);
+    await seriesModule.abrirTelaSeries(tab);
+}
+
+openSeriesBtn?.addEventListener('click', () => navegarParaSeries('my-series'));
+goSeriesBtnRoom?.addEventListener('click', () => navegarParaSeries('my-series'));
+backHomeSeriesBtn?.addEventListener('click', () => {
+    updateUrl(null);
+    preencherInfoUsuario();
+    showScreen(homeScreen);
+});
 closeApiSettingsBtn?.addEventListener('click', fecharModalConfigApis);
 testApiBtn?.addEventListener('click', testarConfigApis);
 saveApiBtn?.addEventListener('click', salvarConfigApis);
@@ -638,6 +688,14 @@ async function liberarAcessoUsuario(user) {
     // Sincroniza vouchers oficiais no Firestore em background
     sincronizarVouchersOficiais(db).catch(() => {});
 
+    // 0º: Checa se veio com ?view=series ou ?view=feed na URL
+    const viewUrl = getViewFromUrl();
+    if (viewUrl === 'series' || viewUrl === 'feed') {
+        seriesModule.setUserSeriesList(dadosUsuario?.seriesTv || [], false);
+        await navegarParaSeries(viewUrl === 'feed' ? 'series-feed' : 'my-series');
+        return;
+    }
+
     // 1º: Checa se veio com ?sala= na URL
     const salaUrl = getSalaFromUrl();
     // 2º: Checa no localStorage
@@ -718,6 +776,7 @@ function iniciarListenerUsuario(uid) {
         const data = snap.data();
         userFilmesAssistidos = data.filmesAssistidos || [];
         renderizarColunaAssistidos();
+        seriesModule.setUserSeriesList(data.seriesTv || [], !seriesScreen?.classList.contains('hidden'));
     }, (err) => {
         console.error('Erro no listener de usuário:', err);
     });
@@ -790,7 +849,7 @@ async function salvarUsuario(user) {
     }
 }
 
-/** Preenche avatar e nome nas telas Home e Room */
+/** Preenche avatar e nome nas telas Home, Room e Séries */
 function preencherInfoUsuario() {
     if (!currentUser) return;
     const foto = currentUser.photoURL || '';
@@ -800,6 +859,8 @@ function preencherInfoUsuario() {
     userNameHome.textContent = nome;
     userAvatarRoom.src = foto;
     userNameRoom.textContent = nome;
+    if (userAvatarSeries) userAvatarSeries.src = foto;
+    if (userNameSeries) userNameSeries.textContent = nome;
 }
 
 // ============================================================

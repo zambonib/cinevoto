@@ -228,11 +228,11 @@
             <main class="user-dashboard">
                 <div class="user-welcome-header">
                     <h2>Pronto para a sessão de hoje? 🍿</h2>
-                    <p>Crie uma nova sala para liderar a rodada ou digite o código de acesso compartilhado com você.</p>
+                    <p>Crie ou entre em uma sala de votação de filmes, ou acompanhe os próximos episódios e novidades das suas Séries de TV.</p>
                 </div>
 
-                <!-- Ações principais: Criar ou Entrar -->
-                <div class="home-actions-clean">
+                <!-- Ações principais: Criar Sala, Entrar em Sala ou Séries de TV -->
+                <div class="home-actions-clean home-actions-three">
                     <div class="home-action-card card">
                         <div class="action-card-badge"><i class="fa-solid fa-crown"></i> Administrador</div>
                         <div class="home-card-icon icon-pink"><i class="fa-solid fa-clapperboard"></i></div>
@@ -241,10 +241,6 @@
                         <button id="create-room-btn" class="btn btn-primary btn-action-large">
                             <i class="fa-solid fa-plus-circle"></i> Criar Sala
                         </button>
-                    </div>
-
-                    <div class="home-action-divider">
-                        <span>OU</span>
                     </div>
 
                     <div class="home-action-card card">
@@ -258,6 +254,16 @@
                                 <i class="fa-solid fa-arrow-right-to-bracket"></i> Entrar
                             </button>
                         </div>
+                    </div>
+
+                    <div class="home-action-card card home-action-series">
+                        <div class="action-card-badge badge-series"><i class="fa-solid fa-tv"></i> Novo • TMDb</div>
+                        <div class="home-card-icon icon-purple"><i class="fa-solid fa-tv"></i></div>
+                        <h3>Séries de TV</h3>
+                        <p>Cadastre as séries que você assiste, veja os próximos episódios da temporada e acompanhe um feed com notícias sobre novas temporadas.</p>
+                        <button id="open-series-btn" class="btn btn-series btn-action-large">
+                            <i class="fa-solid fa-clapperboard"></i> Minhas Séries & Feed
+                        </button>
                     </div>
                 </div>
             </main>
@@ -289,6 +295,9 @@
                     <span id="user-name-room" class="user-name"></span>
                     <button id="api-settings-btn-room" class="btn btn-logout" title="Configurar APIs (TMDb e OMDb)">
                         <i class="fa-solid fa-gear"></i>
+                    </button>
+                    <button id="go-series-btn-room" class="btn btn-logout" title="Séries de TV e Feed">
+                        <i class="fa-solid fa-tv"></i>
                     </button>
                     <button id="back-home-btn" class="btn btn-logout" title="Voltar ao início">
                         <i class="fa-solid fa-house"></i>
@@ -456,6 +465,161 @@
 
             <footer class="footer">
                 <p>CineVoto © 2026 - O seu guia perfeito para noites de cinema 🍿🎬</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         TELA 4: SÉRIES DE TV (Acompanhamento + Feed TMDb)
+    ====================================================== -->
+    <div id="series-screen" class="hidden">
+        <div class="background-decor">
+            <div class="circle circle-1"></div>
+            <div class="circle circle-2"></div>
+        </div>
+        <div class="container container-series">
+            <!-- Header da página de Séries -->
+            <header class="header">
+                <div class="logo-area">
+                    <i class="fa-solid fa-tv logo-icon"></i>
+                    <h1 class="logo-title">Cine<span>Séries</span></h1>
+                    <span class="room-badge series-badge">TMDb Live</span>
+                </div>
+                <div id="user-info-series" class="user-info">
+                    <img id="user-avatar-series" src="" alt="Avatar" class="user-avatar">
+                    <span id="user-name-series" class="user-name"></span>
+                    <button id="copy-series-link-btn" class="btn btn-logout" title="Copiar link direto das minhas Séries">
+                        <i class="fa-solid fa-link"></i>
+                    </button>
+                    <button id="api-settings-btn-series" class="btn btn-logout" title="Configurar APIs (TMDb e OMDb)">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                    <button id="back-home-series-btn" class="btn btn-logout" title="Voltar ao início">
+                        <i class="fa-solid fa-house"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Barra de Navegação entre Minhas Séries e Feed de Notícias -->
+            <div class="series-nav-bar card">
+                <div class="series-tabs">
+                    <button id="tab-btn-my-series" class="series-tab-btn active" data-tab="my-series">
+                        <i class="fa-solid fa-list-check"></i> Minhas Séries
+                        <span id="series-count-badge" class="tab-badge">0</span>
+                    </button>
+                    <button id="tab-btn-series-feed" class="series-tab-btn" data-tab="series-feed">
+                        <i class="fa-solid fa-newspaper"></i> Feed &amp; Novidades
+                        <span id="feed-count-badge" class="tab-badge tab-badge-accent">0</span>
+                    </button>
+                </div>
+                <button id="refresh-series-btn" class="btn btn-secondary btn-refresh-series" title="Atualizar datas e notícias da API do TMDb">
+                    <i class="fa-solid fa-rotate"></i> Atualizar TMDb
+                </button>
+            </div>
+
+            <!-- ABA 1: MINHAS SÉRIES + CADASTRO -->
+            <div id="series-tab-list" class="series-tab-panel">
+                <!-- Formulário de Cadastro de Nova Série -->
+                <section id="series-add-card" class="card series-add-card">
+                    <div class="series-add-header">
+                        <h3><i class="fa-solid fa-plus-circle"></i> Cadastrar Série que Você Assiste</h3>
+                        <p>Informe o nome da série para buscar no TMDb, selecione a temporada e o episódio atual.</p>
+                    </div>
+
+                    <div class="series-search-row">
+                        <div class="series-search-input-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="series-search-input" placeholder="Ex: Stranger Things, The Last of Us, Ruptura, Breaking Bad..." autocomplete="off">
+                        </div>
+                        <button id="series-search-btn" class="btn btn-primary" type="button">
+                            <i class="fa-solid fa-search"></i> Buscar Série
+                        </button>
+                    </div>
+
+                    <!-- Resultados da busca TMDb -->
+                    <div id="series-search-results" class="series-search-results hidden"></div>
+
+                    <!-- Box da série selecionada para escolher Temporada e Episódio -->
+                    <div id="series-selected-box" class="series-selected-box hidden">
+                        <div class="series-selected-header">
+                            <img id="selected-series-poster" src="" alt="Pôster" class="series-selected-poster hidden">
+                            <div class="series-selected-meta">
+                                <h4 id="selected-series-title"></h4>
+                                <p id="selected-series-info"></p>
+                            </div>
+                            <button id="clear-selected-series-btn" type="button" class="btn btn-secondary btn-sm" title="Escolher outra série">
+                                <i class="fa-solid fa-xmark"></i> Trocar
+                            </button>
+                        </div>
+
+                        <div class="series-progress-inputs">
+                            <div class="input-group">
+                                <label for="series-season-select"><i class="fa-solid fa-layer-group"></i> Temporada Atual</label>
+                                <select id="series-season-select"></select>
+                            </div>
+                            <div class="input-group">
+                                <label for="series-episode-select"><i class="fa-solid fa-play"></i> Episódio que está assistindo</label>
+                                <select id="series-episode-select"></select>
+                            </div>
+                            <div class="input-group series-save-wrap">
+                                <label>&nbsp;</label>
+                                <button id="save-series-btn" type="button" class="btn btn-primary btn-full">
+                                    <i class="fa-solid fa-bookmark"></i> Salvar Série
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Loading -->
+                <div id="series-loading" class="loading-state hidden">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Consultando episódios e datas no TMDb...
+                </div>
+
+                <!-- Estado vazio -->
+                <div id="series-empty-state" class="card series-empty-state hidden">
+                    <i class="fa-solid fa-tv"></i>
+                    <h3>Nenhuma série cadastrada ainda</h3>
+                    <p>Busque acima as séries que você está acompanhando para ver as datas dos próximos episódios até o final da temporada e montar seu feed personalizado de notícias.</p>
+                </div>
+
+                <!-- Lista de séries cadastradas pelo usuário -->
+                <div id="my-series-list" class="my-series-list"></div>
+            </div>
+
+            <!-- ABA 2: FEED DE NOTÍCIAS E PRÓXIMOS LANÇAMENTOS -->
+            <div id="series-tab-feed" class="series-tab-panel hidden">
+                <div class="card series-feed-banner">
+                    <div class="series-feed-banner-text">
+                        <h3><i class="fa-solid fa-rss"></i> Feed Personalizado das Suas Séries</h3>
+                        <p>Acompanhe aqui o calendário dos próximos episódios, status de renovação, notícias sobre novas temporadas e trailers oficiais via TMDb.</p>
+                    </div>
+                    <button id="copy-feed-link-btn" class="btn btn-copy" type="button">
+                        <i class="fa-solid fa-share-nodes"></i> Copiar Link do Feed
+                    </button>
+                </div>
+
+                <div id="series-feed-empty" class="card series-empty-state hidden">
+                    <i class="fa-solid fa-newspaper"></i>
+                    <h3>Seu feed está vazio</h3>
+                    <p>Cadastre pelo menos uma série na aba <strong>Minhas Séries</strong> para gerar seu feed personalizado de lançamentos e notícias.</p>
+                </div>
+
+                <!-- Seção 1 do Feed: Próximos Episódios (Calendário) -->
+                <section id="series-feed-upcoming-section" class="series-feed-section hidden">
+                    <h3 class="feed-section-title"><i class="fa-regular fa-calendar-check"></i> Próximos Episódios das Suas Séries</h3>
+                    <div id="series-feed-upcoming" class="feed-upcoming-grid"></div>
+                </section>
+
+                <!-- Seção 2 do Feed: Notícias e Próximas Temporadas -->
+                <section id="series-feed-news-section" class="series-feed-section hidden">
+                    <h3 class="feed-section-title"><i class="fa-solid fa-bullhorn"></i> Notícias &amp; Status de Próximas Temporadas</h3>
+                    <div id="series-feed-news" class="feed-news-grid"></div>
+                </section>
+            </div>
+
+            <footer class="footer">
+                <p>CineVoto © 2026 - Filmes &amp; Séries de TV com dados em tempo real da API TMDb 🍿📺</p>
             </footer>
         </div>
     </div>

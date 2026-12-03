@@ -2536,3 +2536,953 @@ body {
     }
 }
 
+
+/* ============================================================
+   HOME: 3 OPÇÕES (CRIAR SALA, ENTRAR EM SALA, SÉRIES DE TV)
+============================================================ */
+.home-actions-three {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.home-actions-three .home-action-card {
+    min-width: 0;
+    padding: 2rem 1.6rem;
+}
+
+.home-action-series {
+    border-color: rgba(138, 43, 226, 0.35);
+    background: linear-gradient(160deg, rgba(138, 43, 226, 0.08), rgba(0, 242, 254, 0.04));
+}
+
+.home-action-series:hover {
+    border-color: rgba(168, 85, 247, 0.65);
+    box-shadow: 0 16px 40px rgba(138, 43, 226, 0.2);
+}
+
+.badge-series {
+    color: #d8b4fe;
+    background: rgba(138, 43, 226, 0.18);
+    border-color: rgba(168, 85, 247, 0.4);
+}
+
+.btn-series {
+    background: linear-gradient(135deg, #8a2be2, #00c6ff);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 4px 18px rgba(138, 43, 226, 0.35);
+}
+
+.btn-series:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(138, 43, 226, 0.5);
+    filter: brightness(1.08);
+}
+
+@media (max-width: 960px) {
+    .home-actions-three {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+    }
+}
+
+/* ============================================================
+   TELA 4: SÉRIES DE TV & FEED TMDb
+============================================================ */
+.container-series {
+    max-width: 1120px;
+}
+
+.series-badge {
+    background: rgba(138, 43, 226, 0.2);
+    border-color: rgba(168, 85, 247, 0.45);
+    color: #e9d5ff;
+}
+
+.series-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.series-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.series-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.15rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    font-family: var(--font-outfit);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.series-tab-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+}
+
+.series-tab-btn.active {
+    background: linear-gradient(135deg, rgba(138, 43, 226, 0.35), rgba(0, 242, 254, 0.2));
+    border-color: rgba(168, 85, 247, 0.6);
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(138, 43, 226, 0.25);
+}
+
+.tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+.tab-badge-accent {
+    background: rgba(0, 242, 254, 0.22);
+    color: var(--accent-neon-cyan);
+}
+
+.btn-refresh-series {
+    width: auto;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.88rem;
+}
+
+.series-tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Cadastro de Série */
+.series-add-card {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.series-add-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.2rem;
+    margin-bottom: 0.3rem;
+}
+
+.series-add-header h3 i {
+    color: var(--accent-neon-cyan);
+}
+
+.series-add-header p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.series-search-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: stretch;
+}
+
+.series-search-input-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.series-search-input-wrap i {
+    position: absolute;
+    left: 1rem;
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.series-search-input-wrap input {
+    width: 100%;
+    padding: 0.85rem 1rem 0.85rem 2.7rem;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-family: var(--font-outfit);
+    font-size: 0.95rem;
+    outline: none;
+    transition: var(--transition-smooth);
+}
+
+.series-search-input-wrap input:focus {
+    border-color: var(--accent-neon-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 242, 254, 0.14);
+}
+
+.series-search-row .btn {
+    width: auto;
+    white-space: nowrap;
+    padding: 0 1.4rem;
+}
+
+.series-search-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+}
+
+.series-search-loading,
+.series-search-empty {
+    grid-column: 1 / -1;
+    padding: 1rem;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+}
+
+.series-search-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 0.75rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-outfit);
+    transition: var(--transition-smooth);
+}
+
+.series-search-item:hover {
+    border-color: var(--accent-neon-cyan);
+    background: rgba(0, 242, 254, 0.08);
+    transform: translateY(-2px);
+}
+
+.series-search-thumb {
+    width: 52px;
+    height: 76px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.series-thumb-placeholder,
+.series-poster-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(138, 43, 226, 0.18);
+    color: #d8b4fe;
+    font-size: 1.35rem;
+}
+
+.series-search-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.series-search-item-info strong {
+    font-size: 0.95rem;
+    line-height: 1.3;
+}
+
+.series-search-meta {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.series-search-item-info p {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+}
+
+/* Série Selecionada */
+.series-selected-box {
+    background: rgba(138, 43, 226, 0.08);
+    border: 1px solid rgba(168, 85, 247, 0.35);
+    border-radius: 14px;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.series-selected-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.series-selected-poster {
+    width: 56px;
+    height: 82px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.series-selected-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.series-selected-meta h4 {
+    font-size: 1.15rem;
+    margin-bottom: 0.2rem;
+}
+
+.series-selected-meta p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.series-progress-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr auto;
+    gap: 0.9rem;
+    align-items: end;
+}
+
+.series-progress-inputs .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 0;
+}
+
+.series-progress-inputs label {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.series-progress-inputs select {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: rgba(13, 14, 21, 0.85);
+    color: var(--text-primary);
+    font-family: var(--font-outfit);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.series-progress-inputs select:focus {
+    border-color: var(--accent-neon-cyan);
+}
+
+.btn-sm {
+    width: auto;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.82rem;
+    border-radius: 8px;
+}
+
+.btn-full {
+    width: 100%;
+    padding: 0.78rem 1.25rem;
+}
+
+.btn-danger-outline {
+    background: rgba(255, 75, 75, 0.1);
+    border: 1px solid rgba(255, 75, 75, 0.3);
+    color: #ff6b6b;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.btn-danger-outline:hover {
+    background: rgba(255, 75, 75, 0.22);
+    color: #ffffff;
+}
+
+/* Estado vazio */
+.series-empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.series-empty-state i {
+    font-size: 2.6rem;
+    color: var(--accent-neon-purple);
+    opacity: 0.85;
+}
+
+.series-empty-state p {
+    color: var(--text-secondary);
+    max-width: 520px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Lista de Séries Cadastradas */
+.my-series-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.series-tracked-card {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.series-card-top {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+}
+
+.series-card-poster {
+    width: 108px;
+    height: 160px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.series-card-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.series-card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.series-card-title-row h3 {
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.series-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.status-returning {
+    background: rgba(0, 255, 128, 0.14);
+    border: 1px solid rgba(0, 255, 128, 0.35);
+    color: #5ef2a5;
+}
+
+.status-production,
+.status-planned {
+    background: rgba(0, 242, 254, 0.14);
+    border: 1px solid rgba(0, 242, 254, 0.35);
+    color: var(--accent-neon-cyan);
+}
+
+.status-ended {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-secondary);
+}
+
+.status-canceled {
+    background: rgba(255, 75, 75, 0.14);
+    border: 1px solid rgba(255, 75, 75, 0.35);
+    color: #ff7b7b;
+}
+
+.series-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+}
+
+.series-network-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-color);
+    font-size: 0.78rem;
+    color: var(--text-primary);
+}
+
+.series-progress-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.series-progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+.series-progress-label strong {
+    color: var(--text-primary);
+}
+
+.series-progress-pct {
+    font-weight: 700;
+    color: var(--accent-neon-cyan);
+}
+
+.series-progress-bar {
+    height: 8px;
+}
+
+.series-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    margin-top: 0.2rem;
+}
+
+/* Lista de Próximos Episódios até o fim da temporada */
+.series-episodes-section {
+    border-top: 1px solid var(--border-color);
+    padding-top: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.series-episodes-header h4 {
+    font-size: 0.98rem;
+    color: var(--accent-neon-cyan);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.series-episodes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 0.35rem;
+}
+
+.series-episode-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.series-episode-row.episode-finale {
+    border-color: rgba(255, 46, 151, 0.35);
+    background: rgba(255, 46, 151, 0.06);
+}
+
+.episode-code-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.episode-code {
+    display: inline-block;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    background: rgba(138, 43, 226, 0.22);
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    color: #e9d5ff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: monospace;
+    text-align: center;
+}
+
+.finale-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent-neon-pink);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+}
+
+.episode-main-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.episode-title-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.episode-title-line strong {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.episode-date-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.episode-overview {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    margin-top: 0.15rem;
+}
+
+.ep-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ep-badge-aired {
+    background: rgba(0, 255, 128, 0.14);
+    color: #5ef2a5;
+    border: 1px solid rgba(0, 255, 128, 0.3);
+}
+
+.ep-badge-today {
+    background: rgba(255, 46, 151, 0.22);
+    color: #ff69b4;
+    border: 1px solid rgba(255, 46, 151, 0.5);
+}
+
+.ep-badge-soon {
+    background: rgba(255, 180, 0, 0.2);
+    color: #ffd166;
+    border: 1px solid rgba(255, 180, 0, 0.45);
+}
+
+.ep-badge-future {
+    background: rgba(0, 242, 254, 0.14);
+    color: var(--accent-neon-cyan);
+    border: 1px solid rgba(0, 242, 254, 0.32);
+}
+
+.ep-badge-tba {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.series-season-done-box {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.2rem;
+    border-radius: 12px;
+    background: rgba(0, 255, 128, 0.08);
+    border: 1px solid rgba(0, 255, 128, 0.28);
+    flex-wrap: wrap;
+}
+
+.series-season-done-box > i {
+    font-size: 1.5rem;
+    color: #5ef2a5;
+}
+
+.season-done-text {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.season-done-text span {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+/* ============================================================
+   ABA 2: FEED DE NOTÍCIAS & CALENDÁRIO DE SÉRIES
+============================================================ */
+.series-feed-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(138, 43, 226, 0.12), rgba(0, 242, 254, 0.06));
+    border-color: rgba(168, 85, 247, 0.3);
+}
+
+.series-feed-banner-text h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.18rem;
+    margin-bottom: 0.25rem;
+}
+
+.series-feed-banner-text h3 i {
+    color: var(--accent-neon-cyan);
+}
+
+.series-feed-banner-text p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.series-feed-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.feed-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.15rem;
+    color: var(--text-primary);
+}
+
+.feed-section-title i {
+    color: var(--accent-neon-pink);
+}
+
+.feed-upcoming-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.feed-upcoming-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1rem;
+}
+
+.feed-thumb {
+    width: 62px;
+    height: 92px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.feed-upcoming-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.feed-upcoming-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.feed-upcoming-content h4 {
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+.feed-ep-name {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+}
+
+.feed-ep-meta {
+    font-size: 0.8rem;
+    color: var(--accent-neon-cyan);
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-top: 0.15rem;
+}
+
+.feed-news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.15rem;
+}
+
+.feed-news-card {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
+.feed-news-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.feed-news-poster {
+    width: 72px;
+    height: 108px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.feed-news-title-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.feed-news-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.feed-news-title-wrap h4 {
+    font-size: 1.1rem;
+}
+
+.feed-news-headline {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #e9d5ff;
+    line-height: 1.4;
+}
+
+.feed-news-subtext {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.feed-news-links {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border-color);
+    padding-top: 0.85rem;
+}
+
+.feed-news-links a {
+    text-decoration: none;
+}
+
+/* Responsividade Mobile para Séries de TV */
+@media (max-width: 768px) {
+    .series-search-row {
+        flex-direction: column;
+    }
+
+    .series-search-row .btn {
+        width: 100%;
+        padding: 0.85rem;
+    }
+
+    .series-progress-inputs {
+        grid-template-columns: 1fr;
+    }
+
+    .series-card-top {
+        flex-direction: column;
+    }
+
+    .series-card-poster {
+        width: 90px;
+        height: 134px;
+    }
+
+    .series-episode-row {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .episode-code-wrap {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .feed-news-grid,
+    .feed-upcoming-grid {
+        grid-template-columns: 1fr;
+    }
+}
