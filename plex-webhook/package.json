@@ -1,0 +1,14 @@
+{
+  "name": "cinevoto-plex-webhook",
+  "version": "1.0.0",
+  "description": "Receptor de Webhooks do Plex Pass integrado ao Cloud Firestore (CineVoto)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "firebase-admin": "^12.5.0",
+    "multer": "^1.4.5-lts.1"
+  }
+}

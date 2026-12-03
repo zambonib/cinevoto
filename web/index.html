@@ -260,6 +260,9 @@
                 <div id="user-info-home" class="user-info">
                     <img id="user-avatar-home" src="" alt="Avatar" class="user-avatar">
                     <span id="user-name-home" class="user-name"></span>
+                    <button id="plex-settings-btn-home" class="btn btn-logout btn-plex-header" title="Integrar com Plex Pass (Webhook)">
+                        <i class="fa-solid fa-circle-play"></i>
+                    </button>
                     <button id="api-settings-btn-home" class="btn btn-logout" title="Configurar APIs (TMDb e OMDb)">
                         <i class="fa-solid fa-gear"></i>
                     </button>
@@ -535,6 +538,9 @@
                     <span id="user-name-series" class="user-name"></span>
                     <button id="copy-series-link-btn" class="btn btn-logout" title="Copiar link direto das minhas Séries">
                         <i class="fa-solid fa-link"></i>
+                    </button>
+                    <button id="plex-settings-btn-series" class="btn btn-logout btn-plex-header" title="Integrar com Plex Pass (Webhook)">
+                        <i class="fa-solid fa-circle-play"></i>
                     </button>
                     <button id="api-settings-btn-series" class="btn btn-logout" title="Configurar APIs (TMDb e OMDb)">
                         <i class="fa-solid fa-gear"></i>
@@ -862,6 +868,67 @@
                 <button id="lockout-close-btn" class="btn btn-secondary btn-lockout">
                     <i class="fa-solid fa-rotate-right"></i> Fechar e Voltar
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         MODAL 7: INTEGRAÇÃO PLEX PASS (WEBHOOK EXCLUSIVO)
+    ====================================================== -->
+    <div id="plex-modal" class="modal-overlay hidden">
+        <div class="modal-card modal-plex-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-circle-play" style="color:#e5a00d"></i> Integração Plex Pass (Webhook)</h3>
+                <button id="close-plex-btn" class="modal-close-btn" title="Fechar">&times;</button>
+            </div>
+            <p class="modal-subtitle">
+                Conecte seu <strong>Plex Media Server</strong> para marcar automaticamente filmes assistidos e atualizar suas Séries de TV quando terminar de assistir.
+            </p>
+
+            <div class="plex-modal-body">
+                <div class="plex-security-note">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Esta URL é <strong>exclusiva da sua conta</strong> e vinculada ao seu usuário do Plex para não alterar listas de outros usuários.</span>
+                </div>
+
+                <div class="input-group">
+                    <label for="plex-webhook-url-input"><i class="fa-solid fa-link"></i> Sua URL secreta de Webhook (cole no Plex Web)</label>
+                    <div class="plex-url-row">
+                        <input type="text" id="plex-webhook-url-input" readonly placeholder="Gerando URL...">
+                        <button type="button" id="copy-plex-url-btn" class="btn btn-copy" title="Copiar URL do Webhook">
+                            <i class="fa-solid fa-copy"></i> Copiar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="plex-account-input"><i class="fa-solid fa-user-check"></i> Nome de Usuário do Plex (recomendado)</label>
+                    <input type="text" id="plex-account-input" placeholder="Ex: Bruno (igual aparece no seu perfil do Plex)" autocomplete="off">
+                    <small class="plex-field-hint">Se o seu servidor Plex for compartilhado com outras pessoas, informe exatamente o seu nome de usuário no Plex para ignorar reproduções de terceiros.</small>
+                </div>
+
+                <div id="plex-last-sync-box" class="plex-last-sync hidden">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <div id="plex-last-sync-text"></div>
+                </div>
+
+                <div class="plex-steps-box">
+                    <strong>Como ativar no Plex Pass:</strong>
+                    <ol>
+                        <li>Salve seu usuário do Plex abaixo e copie sua URL secreta.</li>
+                        <li>No <strong>Plex Web</strong>, acesse <em>Configurações → Webhooks → Adicionar Webhook</em>.</li>
+                        <li>Cole a URL copiada e clique em <strong>Salvar Alterações</strong>.</li>
+                    </ol>
+                </div>
+
+                <div class="modal-actions plex-modal-actions">
+                    <button type="button" id="regenerate-plex-token-btn" class="btn btn-secondary btn-sm" title="Gera uma nova URL e invalida a anterior">
+                        <i class="fa-solid fa-rotate"></i> Nova URL
+                    </button>
+                    <button type="button" id="save-plex-config-btn" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> Salvar Integração
+                    </button>
+                </div>
             </div>
         </div>
     </div>

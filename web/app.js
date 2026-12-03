@@ -47,6 +47,7 @@ let votosUnsubscribe = null;     // Listener de votos (para cancelar)
 let assistidosUnsubscribe = null;// Listener de assistidos da sala (tempo real)
 let usuarioUnsubscribe = null;   // Listener do perfil do usuário logado (tempo real - Opção 1)
 let userFilmesAssistidos = [];   // Filmes assistidos no histórico do usuário
+let currentUserProfileData = {}; // Dados completos do documento usuarios/{uid}
 let roomFilmesAssistidos = [];   // Filmes assistidos na sala atual
 let isAdmin = false;             // Flag: usuário é admin desta sala?
 let filmesCache = [];            // Cache de filmes da rodada ativa para os modais
@@ -153,6 +154,18 @@ const omdbKeyInput       = document.getElementById('omdb-key-input');
 const apiTestStatus      = document.getElementById('api-test-status');
 const testApiBtn         = document.getElementById('test-api-btn');
 const saveApiBtn         = document.getElementById('save-api-btn');
+
+const plexSettingsBtnHome   = document.getElementById('plex-settings-btn-home');
+const plexSettingsBtnSeries = document.getElementById('plex-settings-btn-series');
+const plexModal             = document.getElementById('plex-modal');
+const closePlexBtn          = document.getElementById('close-plex-btn');
+const plexWebhookUrlInput   = document.getElementById('plex-webhook-url-input');
+const copyPlexUrlBtn        = document.getElementById('copy-plex-url-btn');
+const plexAccountInput      = document.getElementById('plex-account-input');
+const plexLastSyncBox       = document.getElementById('plex-last-sync-box');
+const plexLastSyncText      = document.getElementById('plex-last-sync-text');
+const regeneratePlexBtn     = document.getElementById('regenerate-plex-token-btn');
+const savePlexConfigBtn     = document.getElementById('save-plex-config-btn');
 
 // Voucher e Bloqueio (Lockout)
 const voucherModal             = document.getElementById('voucher-modal');
@@ -456,6 +469,117 @@ closeApiSettingsBtn?.addEventListener('click', fecharModalConfigApis);
 testApiBtn?.addEventListener('click', testarConfigApis);
 saveApiBtn?.addEventListener('click', salvarConfigApis);
 apiSettingsModal?.addEventListener('click', (e) => { if (e.target === apiSettingsModal) fecharModalConfigApis(); });
+
+// ============================================================
+// INTEGRAÇÃO PLEX PASS (WEBHOOK EXCLUSIVO POR USUÁRIO)
+// ============================================================
+
+function gerarTokenPlexSecreto() {
+    const bytes = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+    } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function montarUrlWebhookPlex(token) {
+    const base = window.location.origin.includes('localhost') || window.location.origin.includes('127.0.0.1')
+        ? 'https://dalzam.com.br'
+        : window.location.origin;
+    return `${base}/cinevoto/api/plex-webhook?token=${token}`;
+}
+
+function atualizarInfoUltimoEventoPlex(ultimo) {
+    if (!plexLastSyncBox || !plexLastSyncText) return;
+    if (!ultimo || !ultimo.titulo) {
+        plexLastSyncBox.classList.add('hidden');
+        return;
+    }
+    const dataFmt = ultimo.data ? new Date(ultimo.data).toLocaleString('pt-BR') : '';
+    const iconeTipo = ultimo.tipo === 'episode' ? '📺 Série' : '🎬 Filme';
+    plexLastSyncText.innerHTML = `
+        <strong>Última sincronização do Plex (${iconeTipo}):</strong><br>
+        ${escapeHtml(ultimo.titulo)}${ultimo.detalhe ? ` — ${escapeHtml(ultimo.detalhe)}` : ''}
+        ${ultimo.plexUser ? ` • Usuário Plex: <strong>${escapeHtml(ultimo.plexUser)}</strong>` : ''}
+        ${dataFmt ? ` <span style="opacity:0.75">(${escapeHtml(dataFmt)})</span>` : ''}
+    `;
+    plexLastSyncBox.classList.remove('hidden');
+}
+
+async function abrirModalPlex() {
+    if (!currentUser || !plexModal) return;
+    let token = currentUserProfileData?.plexWebhookToken || '';
+    if (!token) {
+        token = gerarTokenPlexSecreto();
+        try {
+            await updateDoc(doc(db, 'usuarios', currentUser.uid), { plexWebhookToken: token });
+            currentUserProfileData.plexWebhookToken = token;
+        } catch (err) {
+            console.warn('Não foi possível salvar token Plex automaticamente:', err);
+        }
+    }
+    if (plexWebhookUrlInput) plexWebhookUrlInput.value = montarUrlWebhookPlex(token);
+    if (plexAccountInput) plexAccountInput.value = currentUserProfileData?.plexAccountTitle || '';
+    atualizarInfoUltimoEventoPlex(currentUserProfileData?.plexUltimoEvento);
+    plexModal.classList.remove('hidden');
+}
+
+function fecharModalPlex() {
+    plexModal?.classList.add('hidden');
+}
+
+plexSettingsBtnHome?.addEventListener('click', abrirModalPlex);
+plexSettingsBtnSeries?.addEventListener('click', abrirModalPlex);
+closePlexBtn?.addEventListener('click', fecharModalPlex);
+plexModal?.addEventListener('click', (e) => { if (e.target === plexModal) fecharModalPlex(); });
+
+copyPlexUrlBtn?.addEventListener('click', () => {
+    const val = plexWebhookUrlInput?.value || '';
+    if (!val) return;
+    navigator.clipboard.writeText(val).then(() => {
+        showToast('URL do Webhook Plex copiada! Cole em Plex Web → Configurações → Webhooks.', 'success', 4500);
+    });
+});
+
+regeneratePlexBtn?.addEventListener('click', async () => {
+    if (!currentUser) return;
+    if (!confirm('Gerar uma nova URL vai invalidar a URL anterior configurada no seu Plex. Deseja continuar?')) return;
+    const novoToken = gerarTokenPlexSecreto();
+    try {
+        await updateDoc(doc(db, 'usuarios', currentUser.uid), { plexWebhookToken: novoToken });
+        currentUserProfileData.plexWebhookToken = novoToken;
+        if (plexWebhookUrlInput) plexWebhookUrlInput.value = montarUrlWebhookPlex(novoToken);
+        showToast('Nova URL secreta gerada! Lembre-se de atualizar no Plex Web.', 'success', 5000);
+    } catch (err) {
+        showToast('Erro ao gerar nova URL do Plex.', 'error');
+    }
+});
+
+savePlexConfigBtn?.addEventListener('click', async () => {
+    if (!currentUser) return;
+    const plexAccountTitle = (plexAccountInput?.value || '').trim();
+    const token = currentUserProfileData?.plexWebhookToken || gerarTokenPlexSecreto();
+    savePlexConfigBtn.disabled = true;
+    savePlexConfigBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+    try {
+        await updateDoc(doc(db, 'usuarios', currentUser.uid), {
+            plexWebhookToken: token,
+            plexAccountTitle
+        });
+        currentUserProfileData.plexWebhookToken = token;
+        currentUserProfileData.plexAccountTitle = plexAccountTitle;
+        if (plexWebhookUrlInput) plexWebhookUrlInput.value = montarUrlWebhookPlex(token);
+        showToast('Integração com Plex Pass salva com sucesso!', 'success');
+        fecharModalPlex();
+    } catch (err) {
+        showToast('Erro ao salvar configurações do Plex.', 'error');
+    } finally {
+        savePlexConfigBtn.disabled = false;
+        savePlexConfigBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Salvar Integração';
+    }
+});
 
 // ============================================================
 // SISTEMA DE VOUCHER & CONTROLE DE BLOQUEIO POR IP (72 HORAS)
@@ -774,9 +898,13 @@ function iniciarListenerUsuario(uid) {
     usuarioUnsubscribe = onSnapshot(userDocRef, (snap) => {
         if (!snap.exists()) return;
         const data = snap.data();
+        currentUserProfileData = data;
         userFilmesAssistidos = data.filmesAssistidos || [];
         renderizarColunaAssistidos();
         seriesModule.setUserSeriesList(data.seriesTv || [], !seriesScreen?.classList.contains('hidden'));
+        if (!plexModal?.classList.contains('hidden')) {
+            atualizarInfoUltimoEventoPlex(data.plexUltimoEvento);
+        }
     }, (err) => {
         console.error('Erro no listener de usuário:', err);
     });

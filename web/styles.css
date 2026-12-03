@@ -3702,3 +3702,122 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* ============================================================
+   MODAL INTEGRAÇÃO PLEX PASS (WEBHOOK)
+============================================================ */
+.btn-plex-header {
+    color: #e5a00d;
+    border-color: rgba(229, 160, 13, 0.35);
+    background: rgba(229, 160, 13, 0.08);
+}
+
+.btn-plex-header:hover {
+    background: rgba(229, 160, 13, 0.22);
+    color: #ffd166;
+    border-color: rgba(229, 160, 13, 0.65);
+}
+
+.modal-plex-card {
+    max-width: 560px;
+    width: 94%;
+    border: 1px solid rgba(229, 160, 13, 0.35);
+    text-align: left;
+}
+
+.plex-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+.plex-security-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    background: rgba(229, 160, 13, 0.1);
+    border: 1px solid rgba(229, 160, 13, 0.3);
+    color: #ffd166;
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+.plex-security-note i {
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+}
+
+.plex-url-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: stretch;
+}
+
+.plex-url-row input {
+    flex: 1;
+    min-width: 0;
+    font-family: monospace;
+    font-size: 0.8rem;
+}
+
+.plex-field-hint {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.plex-last-sync {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    background: rgba(0, 255, 128, 0.08);
+    border: 1px solid rgba(0, 255, 128, 0.28);
+    color: #b7f7d4;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.plex-last-sync i {
+    color: #5ef2a5;
+    margin-top: 0.2rem;
+}
+
+.plex-steps-box {
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+.plex-steps-box strong {
+    color: var(--text-primary);
+}
+
+.plex-steps-box ol {
+    margin: 0.45rem 0 0 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    line-height: 1.45;
+}
+
+.plex-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+.plex-modal-actions .btn-primary {
+    flex: 1;
+}

@@ -17,3 +17,8 @@ cinevoto/
 
 # Templates e materiais de comunicação interna
 email-novidades-cinevoto.html
+
+# Micro-serviço Plex Webhook (credenciais e dependências)
+plex-webhook/serviceAccountKey.json
+plex-webhook/*.json.key
+plex-webhook/node_modules/
