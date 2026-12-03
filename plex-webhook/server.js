@@ -22,6 +22,7 @@ const upload = multer({
 });
 
 app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
 // ============================================================
 // INICIALIZAÇÃO DO FIREBASE ADMIN SDK
@@ -133,6 +134,37 @@ app.get('/api/health', (req, res) => {
     });
 });
 
+app.get('/api/plex-webhook', async (req, res) => {
+    const token = String(req.query.token || '').trim();
+    if (!token || !firebaseReady || !db) {
+        return res.status(200).json({
+            ok: true,
+            service: 'cinevoto-plex-webhook',
+            message: 'Endpoint ativo! Cole esta URL no Plex Web (Configurações → Webhooks).'
+        });
+    }
+    try {
+        const userSnap = await db.collection('usuarios')
+            .where('plexWebhookToken', '==', token)
+            .limit(1)
+            .get();
+        if (userSnap.empty) {
+            return res.status(404).json({ ok: false, message: 'Token não encontrado. Gere uma URL válida no CineVoto.' });
+        }
+        const u = userSnap.docs[0].data() || {};
+        return res.status(200).json({
+            ok: true,
+            conectado: true,
+            usuarioCineVoto: u.nome || u.email || 'Autenticado',
+            filtroUsuarioPlex: u.plexAccountTitle || '(todos os usuários do servidor)',
+            ultimoEvento: u.plexUltimoEvento || null,
+            instrucao: 'Webhook pronto! No Plex, assista a um filme/episódio até 90%+ para disparar o evento media.scrobble.'
+        });
+    } catch (err) {
+        return res.status(500).json({ ok: false, error: err.message });
+    }
+});
+
 app.post('/api/plex-webhook', upload.any(), async (req, res) => {
     try {
         if (!firebaseReady || !db) {
@@ -169,9 +201,13 @@ app.post('/api/plex-webhook', upload.any(), async (req, res) => {
             payload = req.body;
         }
 
+        // Quando o Plex Web valida/salva a URL do webhook, ele pode enviar um POST vazio de verificação
         if (!payload || !payload.event) {
-            return res.status(400).json({ ok: false, error: 'Payload do Plex inválido.' });
+            console.log(`[CineVoto Plex] POST de verificação recebido (User-Agent: ${req.headers['user-agent'] || 'N/A'}) para ${userData.email || userDoc.id}`);
+            return res.status(200).json({ ok: true, verified: true });
         }
+
+        console.log(`[CineVoto Plex] Evento recebido: ${payload.event} | Conta Plex: "${payload.Account?.title || ''}" | Tipo: ${payload.Metadata?.type || ''} | Título: "${payload.Metadata?.grandparentTitle || payload.Metadata?.title || ''}"`);
 
         // 3. Processa apenas media.scrobble (assistiu >= 90% ou marcou como visto)
         if (payload.event !== 'media.scrobble') {
