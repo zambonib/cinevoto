@@ -234,6 +234,14 @@
                             <p>Acesse em um clique com sua conta Google e veja a foto de quem votou em cada filme.</p>
                         </div>
                     </div>
+                    <div class="feature-card card">
+                        <div class="feature-card-icon icon-amber"><i class="fa-solid fa-circle-play"></i></div>
+                        <div class="feature-card-content">
+                            <h3>Integração Automática com Plex</h3>
+                            <p>Conecte seu Plex Media Server via Webhook exclusivo por usuário para marcar filmes assistidos e atualizar suas séries automaticamente ao terminar de assistir.</p>
+                            <span class="plex-req-badge"><i class="fa-solid fa-crown"></i> Requer assinatura Plex Pass</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -506,6 +514,9 @@
                                 <p>Nenhum filme assistido ainda. Que tal começar uma votação?</p>
                             </div>
                         </div>
+                        <button id="view-all-watched-btn" type="button" class="btn btn-secondary btn-view-all-watched hidden">
+                            <i class="fa-solid fa-list-ul"></i> <span>Ver lista completa</span>
+                        </button>
                     </div>
                 </aside>
 
@@ -930,6 +941,29 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         MODAL 8: LISTA COMPLETA DE FILMES ASSISTIDOS
+    ====================================================== -->
+    <div id="all-watched-modal" class="modal-overlay hidden">
+        <div class="modal-card modal-watched-all-card">
+            <div class="modal-header">
+                <h3>
+                    <i class="fa-solid fa-ticket" style="color:var(--accent-neon-cyan)"></i>
+                    Todos os Filmes Assistidos
+                    <span id="all-watched-count" class="tab-badge">0</span>
+                </h3>
+                <button id="close-all-watched-btn" class="modal-close-btn" title="Fechar">&times;</button>
+            </div>
+
+            <div class="all-watched-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="all-watched-search-input" placeholder="Buscar filme na sua lista..." autocomplete="off">
+            </div>
+
+            <div id="all-watched-list" class="all-watched-list"></div>
         </div>
     </div>
 

@@ -26,6 +26,17 @@ Agora, ao acessar o CineVoto, além de criar ou entrar em uma sala de votação 
 
 ---
 
+## ▶️ Integração Automática com Plex Media Server *(Requer Plex Pass)*
+
+O CineVoto agora se integra diretamente ao seu **Plex Media Server** via **Webhooks**:
+
+- ⚠️ **Pré-requisito:** É necessário possuir assinatura ativa do **Plex Pass** para habilitar Webhooks no Plex.
+- 🔒 **Isolamento Total por Usuário:** Cada usuário do CineVoto gera sua própria URL secreta de Webhook (`https://seu-dominio/cinevoto/api/plex-webhook?token=...`) e configura o seu **Nome de Usuário do Plex**, garantindo que reproduções de outras pessoas no servidor Plex não alterem sua lista.
+- 🎬 **Sincronização em Tempo Real (`media.scrobble`):** Ao assistir 90%+ de um **filme**, ele é adicionado automaticamente aos seus **Filmes Assistidos**; ao assistir um **episódio de série**, o CineVoto atualiza automaticamente sua temporada/episódio atual (ou cadastra a série via TMDb).
+- 📋 **Histórico Compacto de Filmes Assistidos:** A barra lateral da sala exibe os **10 filmes assistidos mais recentes** com o botão **Ver lista completa**, abrindo um modal pesquisável com todo o seu histórico (incluindo selo **Plex** para filmes sincronizados automaticamente).
+
+---
+
 ## 🌟 Outros Destaques da Versão 2.0
 
 - 🔐 **Autenticação com Google (Firebase Auth)**: Login seguro em um clique utilizando a conta Google. Cada participante é identificado por seu nome, e-mail e avatar oficial.
@@ -51,6 +62,9 @@ cinevoto/
 ├── run.sh                         # Script de inicialização rápida no Linux / macOS
 ├── src/
 │   └── VotacaoFilmeServer.java    # Servidor estático de alta performance em Java puro
+├── plex-webhook/
+│   ├── package.json               # Dependências do receptor Plex Pass (Express, Multer, Firebase Admin)
+│   └── server.js                  # Micro-serviço Node.js na OCI para Webhooks do Plex Pass
 └── web/
     ├── app.js                     # Aplicação frontend (ES6 Modules + Firebase Firestore)
     ├── movie-api.js               # Integração TMDb e OMDb para filmes (sinopses, notas e trailers)

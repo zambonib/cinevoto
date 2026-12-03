@@ -125,6 +125,12 @@ const votedAlert       = document.getElementById('voted-alert');
 const moviesList       = document.getElementById('movies-list');
 const totalVotesBadge  = document.getElementById('total-votes-badge');
 const watchedList      = document.getElementById('watched-list');
+const viewAllWatchedBtn= document.getElementById('view-all-watched-btn');
+const allWatchedModal  = document.getElementById('all-watched-modal');
+const closeAllWatchedBtn = document.getElementById('close-all-watched-btn');
+const allWatchedCount  = document.getElementById('all-watched-count');
+const allWatchedSearchInput = document.getElementById('all-watched-search-input');
+const allWatchedListEl = document.getElementById('all-watched-list');
 const toastContainer   = document.getElementById('toast-container');
 
 // Modais
@@ -1484,7 +1490,69 @@ async function sincronizarAssistidosComPerfilUsuario() {
     }
 }
 
-/** Renderiza a coluna de filmes assistidos (mais recentes no início / topo da lista) */
+let todosAssistidosCache = [];
+
+/** Renderiza a lista completa de filmes assistidos dentro do modal */
+function renderizarListaCompletaAssistidos(filtro = '') {
+    if (!allWatchedListEl) return;
+    const termo = normalizarTitulo(filtro);
+    const filtrados = termo
+        ? todosAssistidosCache.filter(item => item.norm.includes(termo))
+        : todosAssistidosCache;
+
+    if (allWatchedCount) allWatchedCount.textContent = String(todosAssistidosCache.length);
+
+    if (!filtrados.length) {
+        allWatchedListEl.innerHTML = `
+            <div class="watched-empty">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <p>Nenhum filme encontrado para "${escapeHtml(filtro)}".</p>
+            </div>`;
+        return;
+    }
+
+    allWatchedListEl.innerHTML = filtrados.map((item, idx) => {
+        const dataStr = item.timestamp && item.timestamp > 1000000000000
+            ? new Date(item.timestamp).toLocaleDateString('pt-BR')
+            : '';
+        const plexTag = item.origem === 'plex'
+            ? `<span class="watched-plex-pill" title="Sincronizado automaticamente via Plex Pass"><i class="fa-solid fa-circle-play"></i> Plex</span>`
+            : '';
+        return `
+            <div class="watched-item all-watched-item">
+                <span class="all-watched-index">#${idx + 1}</span>
+                <span class="watched-title-text" title="${escapeHtml(item.titulo)}">${escapeHtml(item.titulo)}</span>
+                <div class="all-watched-meta">
+                    ${plexTag}
+                    ${dataStr ? `<span class="all-watched-date">${escapeHtml(dataStr)}</span>` : ''}
+                    <span class="watched-badge"><i class="fa-solid fa-check"></i> Assistido</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function abrirModalTodosAssistidos() {
+    if (!allWatchedModal) return;
+    if (allWatchedSearchInput) allWatchedSearchInput.value = '';
+    renderizarListaCompletaAssistidos('');
+    allWatchedModal.classList.remove('hidden');
+}
+
+function fecharModalTodosAssistidos() {
+    allWatchedModal?.classList.add('hidden');
+}
+
+viewAllWatchedBtn?.addEventListener('click', abrirModalTodosAssistidos);
+closeAllWatchedBtn?.addEventListener('click', fecharModalTodosAssistidos);
+allWatchedModal?.addEventListener('click', (e) => {
+    if (e.target === allWatchedModal) fecharModalTodosAssistidos();
+});
+allWatchedSearchInput?.addEventListener('input', (e) => {
+    renderizarListaCompletaAssistidos(e.target.value);
+});
+
+/** Renderiza a coluna de filmes assistidos (máximo de 10 mais recentes + botão Ver Lista Completa) */
 function renderizarColunaAssistidos() {
     if (!watchedList) return;
     watchedList.innerHTML = '';
@@ -1503,7 +1571,8 @@ function renderizarColunaAssistidos() {
         todosItens.push({
             titulo: f.titulo,
             norm,
-            timestamp: ts
+            timestamp: ts,
+            origem: f.origem || 'cinevoto'
         });
     });
 
@@ -1515,7 +1584,8 @@ function renderizarColunaAssistidos() {
         todosItens.push({
             titulo: f.titulo,
             norm,
-            timestamp: ts
+            timestamp: ts,
+            origem: f.origem || 'cinevoto'
         });
     });
 
@@ -1526,11 +1596,14 @@ function renderizarColunaAssistidos() {
     const filmesMap = new Map();
     todosItens.forEach(item => {
         if (!filmesMap.has(item.norm)) {
-            filmesMap.set(item.norm, item.titulo);
+            filmesMap.set(item.norm, item);
         }
     });
 
-    if (filmesMap.size === 0) {
+    todosAssistidosCache = Array.from(filmesMap.values());
+
+    if (todosAssistidosCache.length === 0) {
+        viewAllWatchedBtn?.classList.add('hidden');
         watchedList.innerHTML = `
             <div class="watched-empty">
                 <i class="fa-solid fa-ghost"></i>
@@ -1542,16 +1615,35 @@ function renderizarColunaAssistidos() {
         return;
     }
 
-    filmesMap.forEach((titulo) => {
+    // Exibe apenas os 10 filmes mais recentes na coluna lateral
+    const LIMITE_EXIBICAO = 10;
+    const visiveis = todosAssistidosCache.slice(0, LIMITE_EXIBICAO);
+
+    visiveis.forEach((filmeObj) => {
         const item = document.createElement('div');
         item.className = 'watched-item';
         item.innerHTML = `
             <i class="fa-solid fa-ticket"></i>
-            <span class="watched-title-text" title="${escapeHtml(titulo)}">${escapeHtml(titulo)}</span>
+            <span class="watched-title-text" title="${escapeHtml(filmeObj.titulo)}">${escapeHtml(filmeObj.titulo)}</span>
             <span class="watched-badge"><i class="fa-solid fa-check"></i> Assistido</span>
         `;
         watchedList.appendChild(item);
     });
+
+    // Se houver mais de 10 filmes, exibe botão para abrir a lista completa
+    if (viewAllWatchedBtn) {
+        if (todosAssistidosCache.length > LIMITE_EXIBICAO) {
+            viewAllWatchedBtn.classList.remove('hidden');
+            viewAllWatchedBtn.innerHTML = `<i class="fa-solid fa-list-ul"></i> <span>Ver lista completa (${todosAssistidosCache.length} filmes)</span>`;
+        } else {
+            viewAllWatchedBtn.classList.add('hidden');
+        }
+    }
+
+    // Atualiza o modal em tempo real se ele estiver aberto
+    if (allWatchedModal && !allWatchedModal.classList.contains('hidden')) {
+        renderizarListaCompletaAssistidos(allWatchedSearchInput?.value || '');
+    }
 }
 
 // ============================================================
