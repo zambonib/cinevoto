@@ -512,9 +512,14 @@
                         <span id="feed-count-badge" class="tab-badge tab-badge-accent">0</span>
                     </button>
                 </div>
-                <button id="refresh-series-btn" class="btn btn-secondary btn-refresh-series" title="Atualizar datas e notícias da API do TMDb">
-                    <i class="fa-solid fa-rotate"></i> Atualizar TMDb
-                </button>
+                <div class="series-nav-actions">
+                    <button id="export-calendar-btn" class="btn btn-calendar btn-refresh-series" type="button" title="Baixar arquivo .ics com os lançamentos dos próximos episódios para Google Agenda, Apple Calendar ou Outlook">
+                        <i class="fa-regular fa-calendar-plus"></i> Exportar Calendário (.ics)
+                    </button>
+                    <button id="refresh-series-btn" class="btn btn-secondary btn-refresh-series" title="Atualizar datas e notícias da API do TMDb">
+                        <i class="fa-solid fa-rotate"></i> Atualizar TMDb
+                    </button>
+                </div>
             </div>
 
             <!-- ABA 1: MINHAS SÉRIES + CADASTRO -->
@@ -583,8 +588,17 @@
                     <p>Busque acima as séries que você está acompanhando para ver as datas dos próximos episódios até o final da temporada e montar seu feed personalizado de notícias.</p>
                 </div>
 
-                <!-- Lista de séries cadastradas pelo usuário -->
+                <!-- Lista de séries ativas (Renovadas e Em Exibição) -->
                 <div id="my-series-list" class="my-series-list"></div>
+
+                <!-- Lista compacta no final da página: Séries Finalizadas ou Canceladas -->
+                <section id="my-series-ended-section" class="card series-ended-compact hidden">
+                    <div class="series-ended-header">
+                        <h4><i class="fa-solid fa-box-archive"></i> Séries Finalizadas ou Canceladas</h4>
+                        <span id="ended-series-count" class="tab-badge">0</span>
+                    </div>
+                    <ul id="my-series-ended-list" class="series-ended-list"></ul>
+                </section>
             </div>
 
             <!-- ABA 2: FEED DE NOTÍCIAS E PRÓXIMOS LANÇAMENTOS -->
@@ -594,9 +608,14 @@
                         <h3><i class="fa-solid fa-rss"></i> Feed Personalizado das Suas Séries</h3>
                         <p>Acompanhe aqui o calendário dos próximos episódios, status de renovação, notícias sobre novas temporadas e trailers oficiais via TMDb.</p>
                     </div>
-                    <button id="copy-feed-link-btn" class="btn btn-copy" type="button">
-                        <i class="fa-solid fa-share-nodes"></i> Copiar Link do Feed
-                    </button>
+                    <div class="series-feed-banner-actions">
+                        <button id="export-calendar-feed-btn" class="btn btn-calendar" type="button" title="Exportar próximos episódios para seu calendário (.ics)">
+                            <i class="fa-regular fa-calendar-plus"></i> Exportar Calendário (.ics)
+                        </button>
+                        <button id="copy-feed-link-btn" class="btn btn-copy" type="button">
+                            <i class="fa-solid fa-share-nodes"></i> Copiar Link do Feed
+                        </button>
+                    </div>
                 </div>
 
                 <div id="series-feed-empty" class="card series-empty-state hidden">
@@ -615,6 +634,15 @@
                 <section id="series-feed-news-section" class="series-feed-section hidden">
                     <h3 class="feed-section-title"><i class="fa-solid fa-bullhorn"></i> Notícias &amp; Status de Próximas Temporadas</h3>
                     <div id="series-feed-news" class="feed-news-grid"></div>
+                </section>
+
+                <!-- Lista compacta no final do Feed: Séries Finalizadas ou Canceladas -->
+                <section id="series-feed-ended-section" class="card series-ended-compact hidden">
+                    <div class="series-ended-header">
+                        <h4><i class="fa-solid fa-box-archive"></i> Séries Finalizadas ou Canceladas</h4>
+                        <span id="feed-ended-series-count" class="tab-badge">0</span>
+                    </div>
+                    <ul id="series-feed-ended-list" class="series-ended-list"></ul>
                 </section>
             </div>
 

@@ -3486,3 +3486,163 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* ============================================================
+   EXPORTAR CALENDÁRIO (.ICS) & LISTA COMPACTA DE ENCERRADAS
+============================================================ */
+.series-nav-actions,
+.series-feed-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.btn-calendar {
+    width: auto;
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    background: rgba(0, 255, 128, 0.12);
+    border: 1px solid rgba(0, 255, 128, 0.35);
+    color: #5ef2a5;
+    font-family: var(--font-outfit);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: var(--transition-smooth);
+    white-space: nowrap;
+}
+
+.btn-calendar:hover {
+    background: #5ef2a5;
+    color: #0b0d14;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(0, 255, 128, 0.28);
+}
+
+.series-only-ended-notice {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1.15rem 1.35rem;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+}
+
+.series-only-ended-notice i {
+    font-size: 1.4rem;
+    color: var(--accent-neon-cyan);
+    flex-shrink: 0;
+}
+
+.series-ended-compact {
+    margin-top: 0.5rem;
+    padding: 1rem 1.25rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.series-ended-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.series-ended-header h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.series-ended-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0;
+    margin: 0;
+}
+
+.series-ended-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.42rem 0.65rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.025);
+    font-size: 0.86rem;
+}
+
+.series-ended-name {
+    color: var(--text-secondary);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.series-ended-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.series-ended-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+}
+
+.ended-tag-finished {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ended-tag-canceled {
+    background: rgba(255, 75, 75, 0.12);
+    color: #ff8585;
+    border: 1px solid rgba(255, 75, 75, 0.28);
+}
+
+.btn-ended-remove {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.2rem 0.35rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    transition: var(--transition-smooth);
+}
+
+.btn-ended-remove:hover {
+    color: #ff6b6b;
+    background: rgba(255, 75, 75, 0.14);
+}
+
+@media (max-width: 600px) {
+    .series-nav-actions,
+    .series-feed-banner-actions {
+        width: 100%;
+    }
+
+    .series-nav-actions .btn,
+    .series-feed-banner-actions .btn {
+        flex: 1;
+        justify-content: center;
+    }
+}

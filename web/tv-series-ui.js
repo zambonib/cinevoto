@@ -49,6 +49,30 @@ function pad2(n) {
     return String(n).padStart(2, '0');
 }
 
+/** Retorna true se a série estiver Finalizada ou Cancelada no TMDb */
+function isSerieEncerrada(details) {
+    const st = (details?.status || '').trim();
+    return st === 'Ended' || st === 'Canceled';
+}
+
+/** Escapa texto para o formato padrão iCalendar (.ics - RFC 5545) */
+function escapeIcsText(str) {
+    return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\r?\n/g, '\\n')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;');
+}
+
+/** Converte YYYY-MM-DD em YYYYMMDD e calcula o dia seguinte (DTEND all-day) */
+function formatarDatasIcs(isoDate) {
+    const [ano, mes, dia] = isoDate.substring(0, 10).split('-').map(Number);
+    const dtStart = `${ano}${pad2(mes)}${pad2(dia)}`;
+    const nextDay = new Date(Date.UTC(ano, mes - 1, dia + 1));
+    const dtEnd = `${nextDay.getUTCFullYear()}${pad2(nextDay.getUTCMonth() + 1)}${pad2(nextDay.getUTCDate())}`;
+    return { dtStart, dtEnd };
+}
+
 export function initSeriesModule({
     db,
     doc,
@@ -73,6 +97,8 @@ export function initSeriesModule({
     const seriesCountBadge    = document.getElementById('series-count-badge');
     const feedCountBadge      = document.getElementById('feed-count-badge');
     const refreshSeriesBtn    = document.getElementById('refresh-series-btn');
+    const exportCalendarBtn   = document.getElementById('export-calendar-btn');
+    const exportCalendarFeedBtn = document.getElementById('export-calendar-feed-btn');
     const copySeriesLinkBtn   = document.getElementById('copy-series-link-btn');
     const copyFeedLinkBtn     = document.getElementById('copy-feed-link-btn');
 
@@ -92,12 +118,18 @@ export function initSeriesModule({
     const seriesLoadingEl     = document.getElementById('series-loading');
     const seriesEmptyEl       = document.getElementById('series-empty-state');
     const mySeriesListEl      = document.getElementById('my-series-list');
+    const mySeriesEndedSec    = document.getElementById('my-series-ended-section');
+    const mySeriesEndedList   = document.getElementById('my-series-ended-list');
+    const endedSeriesCountEl  = document.getElementById('ended-series-count');
 
     const feedEmptyEl         = document.getElementById('series-feed-empty');
     const feedUpcomingSec     = document.getElementById('series-feed-upcoming-section');
     const feedUpcomingEl      = document.getElementById('series-feed-upcoming');
     const feedNewsSec         = document.getElementById('series-feed-news-section');
     const feedNewsEl          = document.getElementById('series-feed-news');
+    const feedEndedSec        = document.getElementById('series-feed-ended-section');
+    const feedEndedList       = document.getElementById('series-feed-ended-list');
+    const feedEndedCountEl    = document.getElementById('feed-ended-series-count');
 
     // ============================================================
     // ABAS & LINK DIRETO
@@ -124,6 +156,142 @@ export function initSeriesModule({
 
     copySeriesLinkBtn?.addEventListener('click', copiarLinkSeries);
     copyFeedLinkBtn?.addEventListener('click', copiarLinkSeries);
+
+    // ============================================================
+    // COLETA DE PRÓXIMOS EPISÓDIOS & EXPORTAÇÃO DE CALENDÁRIO (.ICS)
+    // ============================================================
+    function coletarProximosEpisodiosFuturos() {
+        const upcomingEvents = [];
+        const seenKeys = new Set();
+
+        for (const { item, details, seasonData } of enrichedCache) {
+            // Episódios futuros da temporada que o usuário está assistindo
+            const eps = (seasonData.episodes || []).filter(ep => ep.episodeNumber > (Number(item.episodioAtual) || 0));
+            for (const ep of eps) {
+                const dias = calcularDiasAte(ep.airDate);
+                if (dias !== null && dias >= 0) {
+                    const key = `${details.id}_s${ep.seasonNumber}e${ep.episodeNumber}`;
+                    if (!seenKeys.has(key)) {
+                        seenKeys.add(key);
+                        upcomingEvents.push({
+                            tvId: details.id,
+                            seriesName: details.name,
+                            posterUrl: details.posterUrl,
+                            network: details.networks[0] || '',
+                            seasonNumber: ep.seasonNumber,
+                            episodeNumber: ep.episodeNumber,
+                            episodeName: ep.name,
+                            airDate: ep.airDate,
+                            dias,
+                            overview: ep.overview
+                        });
+                    }
+                }
+            }
+
+            // Próximo episódio global da série informado pela TMDb (pode ser de uma próxima temporada!)
+            if (details.nextEpisodeToAir && details.nextEpisodeToAir.airDate) {
+                const ne = details.nextEpisodeToAir;
+                const dias = calcularDiasAte(ne.airDate);
+                if (dias !== null && dias >= 0) {
+                    const key = `${details.id}_s${ne.seasonNumber}e${ne.episodeNumber}`;
+                    if (!seenKeys.has(key)) {
+                        seenKeys.add(key);
+                        upcomingEvents.push({
+                            tvId: details.id,
+                            seriesName: details.name,
+                            posterUrl: details.posterUrl,
+                            network: details.networks[0] || '',
+                            seasonNumber: ne.seasonNumber,
+                            episodeNumber: ne.episodeNumber,
+                            episodeName: ne.name,
+                            airDate: ne.airDate,
+                            dias,
+                            overview: ne.overview
+                        });
+                    }
+                }
+            }
+        }
+
+        upcomingEvents.sort((a, b) => a.dias - b.dias);
+        return upcomingEvents;
+    }
+
+    function exportarCalendarioIcs() {
+        if (!enrichedCache.length) {
+            showToast('Cadastre pelo menos uma série antes de exportar o calendário.', 'warning');
+            return;
+        }
+
+        const eventos = coletarProximosEpisodiosFuturos();
+        if (!eventos.length) {
+            showToast('Nenhum próximo episódio com data futura confirmada no TMDb para exportar.', 'info', 5000);
+            return;
+        }
+
+        const nowStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+        const seriesUrl = `${window.location.origin}${window.location.pathname}?view=series`;
+
+        const linhas = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//CineVoto//Series de TV TMDb//PT-BR',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            'X-WR-CALNAME:CineVoto - Proximos Episodios'
+        ];
+
+        for (const ev of eventos) {
+            const { dtStart, dtEnd } = formatarDatasIcs(ev.airDate);
+            const code = `T${pad2(ev.seasonNumber)}E${pad2(ev.episodeNumber)}`;
+            const summary = `${ev.seriesName} (${code}) - ${ev.episodeName}`;
+            const descParts = [
+                `Série: ${ev.seriesName}`,
+                `Episódio: ${code} — ${ev.episodeName}`
+            ];
+            if (ev.network) descParts.push(`Onde assistir: ${ev.network}`);
+            if (ev.overview) descParts.push(`Sinopse: ${ev.overview}`);
+            descParts.push(`Acompanhe no CineVoto: ${seriesUrl}`);
+
+            linhas.push('BEGIN:VEVENT');
+            linhas.push(`UID:cinevoto-tv-${ev.tvId}-s${ev.seasonNumber}e${ev.episodeNumber}@dalzam.com.br`);
+            linhas.push(`DTSTAMP:${nowStamp}`);
+            linhas.push(`DTSTART;VALUE=DATE:${dtStart}`);
+            linhas.push(`DTEND;VALUE=DATE:${dtEnd}`);
+            linhas.push(`SUMMARY:${escapeIcsText(summary)}`);
+            linhas.push(`DESCRIPTION:${escapeIcsText(descParts.join('\n'))}`);
+            linhas.push('BEGIN:VALARM');
+            linhas.push('ACTION:DISPLAY');
+            linhas.push(`DESCRIPTION:${escapeIcsText(`Hoje estreia ${ev.seriesName} (${code})!`)}`);
+            linhas.push('TRIGGER:PT9H');
+            linhas.push('END:VALARM');
+            linhas.push('END:VEVENT');
+        }
+
+        linhas.push('END:VCALENDAR');
+
+        const icsContent = linhas.join('\r\n') + '\r\n';
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = 'cinevoto-proximos-episodios.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+
+        showToast(
+            `Calendário exportado com ${eventos.length} próximo${eventos.length > 1 ? 's' : ''} episódio${eventos.length > 1 ? 's' : ''}! Importe o arquivo .ics no seu calendário.`,
+            'success',
+            5500
+        );
+    }
+
+    exportCalendarBtn?.addEventListener('click', exportarCalendarioIcs);
+    exportCalendarFeedBtn?.addEventListener('click', exportarCalendarioIcs);
 
     // ============================================================
     // BUSCA E CADASTRO DE SÉRIE
@@ -373,6 +541,7 @@ export function initSeriesModule({
             seriesLoadingEl?.classList.add('hidden');
             seriesEmptyEl?.classList.remove('hidden');
             if (mySeriesListEl) mySeriesListEl.innerHTML = '';
+            mySeriesEndedSec?.classList.add('hidden');
             renderizarFeedSeries();
             return;
         }
@@ -407,14 +576,72 @@ export function initSeriesModule({
         }
     }
 
+    /** Renderiza lista compacta (somente nome + status) para séries Finalizadas ou Canceladas */
+    function renderizarListaCompactaEncerradas(encerradas, sectionEl, listEl, countEl, permitirRemover = false) {
+        if (!sectionEl || !listEl) return;
+        if (!encerradas.length) {
+            sectionEl.classList.add('hidden');
+            listEl.innerHTML = '';
+            if (countEl) countEl.textContent = '0';
+            return;
+        }
+
+        sectionEl.classList.remove('hidden');
+        if (countEl) countEl.textContent = String(encerradas.length);
+
+        listEl.innerHTML = encerradas.map(({ item, details }) => {
+            const isCanceled = details.status === 'Canceled';
+            const tagText = isCanceled ? 'Cancelada' : 'Finalizada';
+            const tagCls = isCanceled ? 'ended-tag-canceled' : 'ended-tag-finished';
+            return `
+                <li class="series-ended-item">
+                    <span class="series-ended-name">${escapeHtml(details.name)}</span>
+                    <div class="series-ended-right">
+                        <span class="series-ended-tag ${tagCls}">${tagText}</span>
+                        ${permitirRemover
+                            ? `<button type="button" class="btn-ended-remove" data-tv-id="${item.tvId}" title="Remover da lista">
+                                   <i class="fa-solid fa-xmark"></i>
+                               </button>`
+                            : ''
+                        }
+                    </div>
+                </li>
+            `;
+        }).join('');
+
+        if (permitirRemover) {
+            listEl.querySelectorAll('.btn-ended-remove').forEach(btn => {
+                btn.addEventListener('click', () => removerSerie(Number(btn.dataset.tvId)));
+            });
+        }
+    }
+
     function renderizarMinhasSeries() {
         if (!mySeriesListEl) return;
         if (!enrichedCache.length) {
             mySeriesListEl.innerHTML = '';
+            mySeriesEndedSec?.classList.add('hidden');
             return;
         }
 
-        mySeriesListEl.innerHTML = enrichedCache.map(({ item, details, seasonData }) => {
+        // Separa séries em evidência (Renovadas / Em Exibição) das Finalizadas / Canceladas
+        const ativas = enrichedCache.filter(({ details }) => !isSerieEncerrada(details));
+        const encerradas = enrichedCache.filter(({ details }) => isSerieEncerrada(details));
+
+        // Atualiza lista compacta no final da página
+        renderizarListaCompactaEncerradas(encerradas, mySeriesEndedSec, mySeriesEndedList, endedSeriesCountEl, true);
+
+        if (!ativas.length) {
+            mySeriesListEl.innerHTML = `
+                <div class="card series-only-ended-notice">
+                    <i class="fa-solid fa-tv"></i>
+                    <p>Nenhuma série <strong>Em Exibição</strong> ou <strong>Renovada</strong> cadastrada no momento. Suas séries finalizadas/canceladas aparecem na lista compacta abaixo.</p>
+                </div>
+            `;
+            return;
+        }
+
+        mySeriesListEl.innerHTML = ativas.map(({ item, details, seasonData }) => {
             const allEps = seasonData.episodes || [];
             const totalEps = allEps.length || 1;
             const currentEpNum = Number(item.episodioAtual) || 0;
@@ -591,67 +818,21 @@ export function initSeriesModule({
             feedEmptyEl.classList.remove('hidden');
             feedUpcomingSec?.classList.add('hidden');
             feedNewsSec?.classList.add('hidden');
+            feedEndedSec?.classList.add('hidden');
             if (feedCountBadge) feedCountBadge.textContent = '0';
             return;
         }
 
         feedEmptyEl.classList.add('hidden');
 
+        // Separa ativas (em evidência) das encerradas (lista compacta no final)
+        const ativas = enrichedCache.filter(({ details }) => !isSerieEncerrada(details));
+        const encerradas = enrichedCache.filter(({ details }) => isSerieEncerrada(details));
+
+        renderizarListaCompactaEncerradas(encerradas, feedEndedSec, feedEndedList, feedEndedCountEl, false);
+
         // 1. Coleta todos os próximos episódios futuros (ou saindo hoje) das séries do usuário
-        const upcomingEvents = [];
-        const seenKeys = new Set();
-
-        for (const { item, details, seasonData } of enrichedCache) {
-            // Episódios futuros da temporada que o usuário está assistindo
-            const eps = (seasonData.episodes || []).filter(ep => ep.episodeNumber > (Number(item.episodioAtual) || 0));
-            for (const ep of eps) {
-                const dias = calcularDiasAte(ep.airDate);
-                if (dias !== null && dias >= 0) {
-                    const key = `${details.id}_s${ep.seasonNumber}e${ep.episodeNumber}`;
-                    if (!seenKeys.has(key)) {
-                        seenKeys.add(key);
-                        upcomingEvents.push({
-                            tvId: details.id,
-                            seriesName: details.name,
-                            posterUrl: details.posterUrl,
-                            network: details.networks[0] || '',
-                            seasonNumber: ep.seasonNumber,
-                            episodeNumber: ep.episodeNumber,
-                            episodeName: ep.name,
-                            airDate: ep.airDate,
-                            dias,
-                            overview: ep.overview
-                        });
-                    }
-                }
-            }
-
-            // Próximo episódio global da série informado pela TMDb (pode ser de uma próxima temporada!)
-            if (details.nextEpisodeToAir && details.nextEpisodeToAir.airDate) {
-                const ne = details.nextEpisodeToAir;
-                const dias = calcularDiasAte(ne.airDate);
-                if (dias !== null && dias >= 0) {
-                    const key = `${details.id}_s${ne.seasonNumber}e${ne.episodeNumber}`;
-                    if (!seenKeys.has(key)) {
-                        seenKeys.add(key);
-                        upcomingEvents.push({
-                            tvId: details.id,
-                            seriesName: details.name,
-                            posterUrl: details.posterUrl,
-                            network: details.networks[0] || '',
-                            seasonNumber: ne.seasonNumber,
-                            episodeNumber: ne.episodeNumber,
-                            episodeName: ne.name,
-                            airDate: ne.airDate,
-                            dias,
-                            overview: ne.overview
-                        });
-                    }
-                }
-            }
-        }
-
-        upcomingEvents.sort((a, b) => a.dias - b.dias);
+        const upcomingEvents = coletarProximosEpisodiosFuturos();
 
         if (upcomingEvents.length > 0) {
             feedUpcomingSec?.classList.remove('hidden');
@@ -682,9 +863,10 @@ export function initSeriesModule({
             feedUpcomingSec?.classList.add('hidden');
         }
 
-        // 2. Feed de Notícias & Status de Próximas Temporadas (1 card por série acompanhada)
-        feedNewsSec?.classList.remove('hidden');
-        feedNewsEl.innerHTML = enrichedCache.map(({ item, details }) => {
+        // 2. Feed de Notícias & Status de Próximas Temporadas (apenas séries Renovadas / Em Exibição em evidência)
+        if (ativas.length > 0) {
+            feedNewsSec?.classList.remove('hidden');
+            feedNewsEl.innerHTML = ativas.map(({ item, details }) => {
             const googleNewsUrl = `https://news.google.com/search?q=${encodeURIComponent(`${details.name} série nova temporada episódios`)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
 
             // Monta manchete dinâmica baseada nos dados reais da TMDb
@@ -751,15 +933,19 @@ export function initSeriesModule({
                     </div>
                 </article>
             `;
-        }).join('');
+            }).join('');
 
-        feedNewsEl.querySelectorAll('.btn-feed-trailer').forEach(btn => {
-            btn.addEventListener('click', () => {
-                abrirModalTrailer(btn.dataset.title, btn.dataset.url);
+            feedNewsEl.querySelectorAll('.btn-feed-trailer').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    abrirModalTrailer(btn.dataset.title, btn.dataset.url);
+                });
             });
-        });
+        } else {
+            feedNewsSec?.classList.add('hidden');
+            feedNewsEl.innerHTML = '';
+        }
 
-        const totalFeedHighlights = upcomingEvents.length + enrichedCache.length;
+        const totalFeedHighlights = upcomingEvents.length + ativas.length;
         if (feedCountBadge) feedCountBadge.textContent = String(totalFeedHighlights);
     }
 
