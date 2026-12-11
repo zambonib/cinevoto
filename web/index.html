@@ -352,8 +352,10 @@
                     <button id="api-settings-btn-room" class="btn btn-logout" title="Configurar APIs (TMDb e OMDb)">
                         <i class="fa-solid fa-gear"></i>
                     </button>
-                    <button id="go-series-btn-room" class="btn btn-logout" title="Séries de TV e Feed">
+                    <button id="go-series-btn-room" class="btn btn-series-nav" title="Acessar Séries de TV e Notícias">
                         <i class="fa-solid fa-tv"></i>
+                        <span>Séries</span>
+                        <span class="nav-new-badge">NEW</span>
                     </button>
                     <button id="back-home-btn" class="btn btn-logout" title="Voltar ao início">
                         <i class="fa-solid fa-house"></i>
@@ -566,11 +568,11 @@
             <div class="series-nav-bar card">
                 <div class="series-tabs">
                     <button id="tab-btn-my-series" class="series-tab-btn active" data-tab="my-series">
-                        <i class="fa-solid fa-list-check"></i> Minhas Séries
+                        <i class="fa-solid fa-list-check"></i> <span>Minhas Séries</span>
                         <span id="series-count-badge" class="tab-badge">0</span>
                     </button>
                     <button id="tab-btn-series-feed" class="series-tab-btn" data-tab="series-feed">
-                        <i class="fa-solid fa-newspaper"></i> Feed &amp; Novidades
+                        <i class="fa-solid fa-newspaper"></i> <span>Notícias</span>
                         <span id="feed-count-badge" class="tab-badge tab-badge-accent">0</span>
                     </button>
                 </div>
@@ -671,9 +673,6 @@
                         <p>Acompanhe aqui o calendário dos próximos episódios, status de renovação, notícias sobre novas temporadas e trailers oficiais via TMDb.</p>
                     </div>
                     <div class="series-feed-banner-actions">
-                        <button id="export-calendar-feed-btn" class="btn btn-calendar" type="button" title="Exportar próximos episódios para seu calendário (.ics)">
-                            <i class="fa-regular fa-calendar-plus"></i> Exportar Calendário (.ics)
-                        </button>
                         <button id="copy-feed-link-btn" class="btn btn-copy" type="button">
                             <i class="fa-solid fa-share-nodes"></i> Copiar Link do Feed
                         </button>

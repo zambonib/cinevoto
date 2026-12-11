@@ -4176,3 +4176,114 @@ body {
         padding-top: 0.25rem;
     }
 }
+
+/* ============================================================
+   BOTÃO DE SÉRIES COM SELO "NEW" (CABEÇALHO DA SALA)
+============================================================ */
+.btn-series-nav {
+    width: auto;
+    padding: 0.45rem 0.85rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(138, 43, 226, 0.28), rgba(0, 242, 254, 0.16));
+    border: 1px solid rgba(168, 85, 247, 0.55);
+    color: #ffffff;
+    font-family: var(--font-outfit);
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(138, 43, 226, 0.25);
+}
+
+.btn-series-nav i {
+    color: var(--accent-neon-cyan);
+    font-size: 0.9rem;
+}
+
+.btn-series-nav:hover {
+    background: linear-gradient(135deg, #8a2be2, #00c6ff);
+    border-color: rgba(0, 242, 254, 0.7);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(138, 43, 226, 0.45);
+}
+
+.nav-new-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff2e97, #ff6b6b);
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    line-height: 1.2;
+    box-shadow: 0 0 10px rgba(255, 46, 151, 0.55);
+}
+
+/* ============================================================
+   NAVEGAÇÃO MOBILE NA TELA DE SÉRIES (ABAS LADO A LADO + AÇÕES EMPILHADAS)
+============================================================ */
+@media (max-width: 768px) {
+    #room-screen .btn-series-nav {
+        padding: 0.4rem 0.7rem;
+        font-size: 0.82rem;
+        gap: 0.35rem;
+    }
+
+    #room-screen .nav-new-badge {
+        font-size: 0.6rem;
+        padding: 0.08rem 0.34rem;
+    }
+
+    #series-screen .container-series {
+        padding: 1rem 0.9rem 2rem;
+        gap: 1.15rem;
+    }
+
+    #series-screen .series-nav-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+        padding: 0.85rem;
+    }
+
+    #series-screen .series-tabs {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        width: 100%;
+        gap: 0.5rem;
+    }
+
+    #series-screen .series-tab-btn {
+        width: 100%;
+        min-width: 0;
+        justify-content: center;
+        padding: 0.65rem 0.5rem;
+        font-size: 0.84rem;
+        gap: 0.35rem;
+        white-space: nowrap;
+    }
+
+    #series-screen .series-tab-btn i {
+        font-size: 0.82rem;
+    }
+
+    #series-screen .series-nav-actions {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 0.5rem;
+    }
+
+    #series-screen .series-nav-actions .btn {
+        width: 100%;
+        flex: none;
+        justify-content: center;
+        padding: 0.7rem 1rem;
+    }
+}

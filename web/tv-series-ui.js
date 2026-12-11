@@ -98,7 +98,6 @@ export function initSeriesModule({
     const feedCountBadge      = document.getElementById('feed-count-badge');
     const refreshSeriesBtn    = document.getElementById('refresh-series-btn');
     const exportCalendarBtn   = document.getElementById('export-calendar-btn');
-    const exportCalendarFeedBtn = document.getElementById('export-calendar-feed-btn');
     const copySeriesLinkBtn   = document.getElementById('copy-series-link-btn');
     const copyFeedLinkBtn     = document.getElementById('copy-feed-link-btn');
 
@@ -291,7 +290,6 @@ export function initSeriesModule({
     }
 
     exportCalendarBtn?.addEventListener('click', exportarCalendarioIcs);
-    exportCalendarFeedBtn?.addEventListener('click', exportarCalendarioIcs);
 
     // ============================================================
     // BUSCA E CADASTRO DE SÉRIE
