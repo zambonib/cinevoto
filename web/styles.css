@@ -38,6 +38,26 @@ body {
     position: relative;
 }
 
+/* Garante que todas as telas nunca excedam a largura da viewport no mobile */
+#login-screen,
+#home-screen,
+#room-screen,
+#series-screen {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#login-screen.hidden,
+#home-screen.hidden,
+#room-screen.hidden,
+#series-screen.hidden {
+    display: none;
+}
+
 /* Background Decorativo */
 .background-decor {
     position: fixed;
@@ -136,14 +156,20 @@ body {
 /* Layout Columns Grid */
 .app-layout {
     display: grid;
-    grid-template-columns: 280px 1fr 300px;
+    grid-template-columns: 280px minmax(0, 1fr) 300px;
     gap: 2rem;
     align-items: start;
+    width: 100%;
+}
+
+.layout-col {
+    min-width: 0;
+    width: 100%;
 }
 
 @media (max-width: 1024px) {
     .app-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.5rem;
     }
     .col-left { order: 3; }
@@ -567,6 +593,7 @@ body {
     text-overflow: ellipsis;
     opacity: 0.9;
     flex: 1;
+    min-width: 0;
 }
 
 .watched-badge {
@@ -3983,4 +4010,169 @@ body {
     background: rgba(229, 160, 13, 0.14);
     color: #e5a00d;
     border: 1px solid rgba(229, 160, 13, 0.35);
+}
+
+/* ============================================================
+   CORREÇÕES DE RESPONSIVIDADE MOBILE — TELA DA SALA (#room-screen)
+============================================================ */
+@media (max-width: 768px) {
+    #room-screen .container {
+        padding: 1rem 0.9rem 2rem;
+        gap: 1.15rem;
+    }
+
+    #room-screen .header {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.85rem 0;
+        width: 100%;
+    }
+
+    #room-screen .logo-area {
+        margin-bottom: 0;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    #room-screen .logo-icon {
+        font-size: 1.65rem;
+    }
+
+    #room-screen .logo-title {
+        font-size: 1.75rem;
+    }
+
+    #room-screen .room-badge {
+        font-size: 0.75rem;
+        padding: 0.18rem 0.5rem;
+        letter-spacing: 1.5px;
+    }
+
+    #room-screen .user-info {
+        gap: 0.45rem;
+        flex-wrap: wrap;
+    }
+
+    #room-screen .user-avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    #room-screen .btn-logout {
+        padding: 0.45rem 0.65rem;
+        font-size: 0.85rem;
+    }
+
+    #room-screen .card {
+        padding: 1.15rem;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #room-screen .invite-banner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+        padding: 0.85rem 1rem;
+        width: 100%;
+    }
+
+    #room-screen .invite-controls-wrap {
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
+        gap: 0.5rem;
+    }
+
+    #room-screen .invite-link-input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #room-screen .invite-btns-row {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        gap: 0.5rem;
+    }
+
+    #room-screen .invite-btns-row .btn-copy {
+        flex: 1;
+        justify-content: center;
+    }
+
+    #room-screen .section-header {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    #room-screen .section-header h2 {
+        font-size: 1.15rem;
+    }
+
+    #room-screen .movie-item {
+        padding: 1rem;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #room-screen .movie-info {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    #room-screen .movie-details {
+        min-width: 0;
+        flex: 1;
+    }
+
+    #room-screen .movie-title-text {
+        font-size: 1.02rem;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+
+    #room-screen .movie-actions-row {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        width: 100%;
+    }
+
+    #room-screen .vote-btn-container {
+        width: 100%;
+    }
+
+    #room-screen .vote-btn-container .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    #room-screen .winner-card {
+        padding: 1.25rem 1rem;
+    }
+
+    #room-screen .winner-title {
+        font-size: 1.45rem;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+
+    #room-screen .setup-header h2 {
+        font-size: 1.3rem;
+        flex-wrap: wrap;
+    }
+
+    .all-watched-item {
+        flex-wrap: wrap;
+    }
+
+    .all-watched-meta {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 0.25rem;
+    }
 }
